@@ -21,3 +21,4 @@ en:
       view: View
     modal_component:
       close: Close
+    not_provided: Not provided

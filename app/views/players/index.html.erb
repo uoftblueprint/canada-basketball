@@ -23,6 +23,18 @@
         csv_path_builder: ->(params) { players_path(params) }
       ) do |table| %>
     <% table.column :name %>
+    <% table.column :birth_year do |player| %>
+      <%= player.birth_year || not_provided %>
+    <% end %>
+    <% table.column :height_cm do |player| %>
+      <%= player.height_cm || not_provided %>
+    <% end %>
+    <% table.column :province do |player| %>
+      <%= player.province_name || not_provided %>
+    <% end %>
+    <% table.column :hometown do |player| %>
+      <%= player.hometown || not_provided %>
+    <% end %>
     <% table.column :actions, header: t("shared.index_table_component.actions"), col_size: "auto", fill: true do |player| %>
       <div class="flex h-full" role="group" aria-label="<%= t("shared.index_table_component.actions") %>">
         <%= render ActionButtonComponent.new(
