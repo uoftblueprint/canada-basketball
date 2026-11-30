@@ -15,6 +15,7 @@ en:
       box_score: Box Score
       box_score_tracker: Box Score Tracker
       breadcrumbs: Breadcrumbs
+      edit_team: Edit Team
       page_title: Games · %{name} · Box Score
       stats: Stats
     create:

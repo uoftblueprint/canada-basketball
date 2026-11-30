@@ -27,6 +27,15 @@
   <header>
     <div class="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
       <h1 id="game-heading" class="min-w-0 wrap-break-word text-4xl font-bold"><%= @game.name %></h1>
+      <%= render ActionButtonComponent.new(
+            to: edit_camp_team_path(current_camp, @game.team),
+            icon: "pencil",
+            color: :neutral,
+            turbo_stream: true,
+            size: :medium
+          ) do %>
+        <%= t(".edit_team") %>
+      <% end %>
     </div>
   </header>
   <section aria-labelledby="box-score-tracker-heading">
