@@ -262,6 +262,17 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_nil old.camp_registrations.first.reload.team_id
   end
 
+  test "update redirects back to the box score when the team is edited from it" do
+    create_logged_in_admin
+    game = create(:game, camp: @camp, team: @team)
+
+    patch camp_team_path(@camp, @team), params: { team: { name: "New", player_ids: [] } },
+                                        headers: { "HTTP_REFERER" => box_score_camp_game_path(@camp, game) }
+
+    assert_redirected_to box_score_camp_game_path(@camp, game)
+    assert_equal "New", @team.reload.name
+  end
+
   test "Admin fails to update a team with no name" do
     create_logged_in_admin
 
