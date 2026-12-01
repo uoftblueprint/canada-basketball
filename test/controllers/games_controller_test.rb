@@ -268,6 +268,14 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", camp_game_game_events_path(@camp, game)
   end
 
+  test "box score has an edit team button for the game's team" do
+    game = create(:game, camp: @camp, team: @team)
+
+    get box_score_camp_game_path(@camp, game)
+
+    assert_select "a[href=?]", edit_camp_team_path(@camp, @team), text: I18n.t("games.box_score.edit_team")
+  end
+
   test "box score has a subject for each player, the team, and the opponent" do
     create_list(:camp_registration, 2, camp: @camp, team: @team)
     game = create(:game, camp: @camp, team: @team)

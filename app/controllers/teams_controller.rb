@@ -47,7 +47,7 @@ class TeamsController < ApplicationController
     @team = current_camp.teams.find(params.expect(:id))
     if @team.update(team_params)
       assign_players(@team)
-      redirect_to camp_path(current_camp), flash: { success: t(".success") }, status: :see_other
+      redirect_back_or_to camp_path(current_camp), flash: { success: t(".success") }, status: :see_other
     else
       flash.now[:error] = @team.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_content
