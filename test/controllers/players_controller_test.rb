@@ -436,7 +436,7 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
 
   [
     { who: "camp users", logged_in: :create_logged_in_camp,
-      message: I18n.t("authentication.require_admin") },
+      message: I18n.t("authentication.require_manager") },
     { who: "logged out users", logged_in: nil,
       message: I18n.t("authentication.require_login") }
   ].each do |user|
@@ -460,5 +460,97 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
       assert_not_equal "Hacked", player.reload.name
       assert_equal user[:message], flash[:error]
     end
+  end
+
+  test "analysts can view the players index without manager actions" do
+    create_logged_in_admin(role: :analyst)
+    player = create(:player)
+
+    get players_path
+
+    assert_response :success
+    assert_select "a[href='#{player_path(player)}']", text: "View"
+    assert_select "a[href='#{new_player_path}']", count: 0
+    assert_select "a[href='#{edit_player_path(player)}']", count: 0
+    assert_select "form[action='#{player_path(player)}'] input[name='_method'][value='delete']", count: 0
+  end
+
+  test "managers see the players index manager actions" do
+    create_logged_in_admin
+    player = create(:player)
+
+    get players_path
+
+    assert_select "a[href='#{new_player_path}']"
+    assert_select "a[href='#{edit_player_path(player)}']"
+    assert_select "form[action='#{player_path(player)}'] input[name='_method'][value='delete']"
+  end
+
+  test "analysts can view a player" do
+    create_logged_in_admin(role: :analyst)
+    player = create(:player)
+
+    get player_path(player)
+
+    assert_response :success
+  end
+
+  test "analysts can search players" do
+    create_logged_in_admin(role: :analyst)
+
+    get search_players_path
+
+    assert_response :success
+  end
+
+  test "analysts cannot access the new player page" do
+    create_logged_in_admin(role: :analyst)
+
+    get new_player_path
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot access the edit player page" do
+    create_logged_in_admin(role: :analyst)
+    player = create(:player)
+
+    get edit_player_path(player)
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot create a player" do
+    create_logged_in_admin(role: :analyst)
+
+    assert_no_difference("Player.count") do
+      post players_path, params: { player: { name: "Secret" } }
+    end
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot update a player" do
+    create_logged_in_admin(role: :analyst)
+    player = create(:player)
+
+    patch player_path(player), params: { player: { name: "Unauthorized Rename" } }
+
+    assert_redirected_to login_path
+    assert_not_equal "Unauthorized Rename", player.reload.name
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot delete a player" do
+    create_logged_in_admin(role: :analyst)
+    player = create(:player)
+
+    assert_no_difference("Player.count") { delete player_path(player) }
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
   end
 end

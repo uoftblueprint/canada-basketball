@@ -51,4 +51,14 @@ class AdminTest < ActiveSupport::TestCase
     assert_not duplicate.valid?
     assert_includes duplicate.errors[:email], "has already been taken"
   end
+
+  test "role_name translates each role" do
+    assert_equal "Manager", Admin.role_name(:manager)
+    assert_equal "Analyst", Admin.role_name("analyst")
+    assert_nil Admin.role_name(nil)
+  end
+
+  test "role_name on an instance uses its role" do
+    assert_equal "Analyst", build(:admin, :analyst).role_name
+  end
 end

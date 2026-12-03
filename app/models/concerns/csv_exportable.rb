@@ -11,8 +11,7 @@ module CsvExportable
     end
 
     def exportable_columns
-      available = column_names.to_set
-      csv_exportable_included_columns.select { |col| available.include?(col) }
+      column_names & csv_exportable_included_columns
     end
 
     def to_csv(records = all)

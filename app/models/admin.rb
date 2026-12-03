@@ -9,4 +9,8 @@ class Admin < ApplicationRecord
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  def self.role_name(role) = role && I18n.t("admins.roles.#{role}")
+
+  def role_name = self.class.role_name(role)
 end

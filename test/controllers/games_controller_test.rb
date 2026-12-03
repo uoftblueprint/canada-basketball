@@ -474,4 +474,35 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "analysts can create a game" do
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    assert_difference("Game.count", 1) do
+      post camp_games_path(@camp), params: {
+        game: { name: "Raptors", opponent_name: "Pistons", team_id: @team.id }
+      }
+    end
+
+    assert_redirected_to camp_game_path(@camp, Game.order(:id).last)
+  end
+
+  test "analysts can update a game" do
+    game = create(:game, camp: @camp, team: @team, name: "Old Name")
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    patch camp_game_path(@camp, game), params: { game: { name: "New Name" } }
+
+    assert_equal "New Name", game.reload.name
+  end
+
+  test "analysts can delete a game" do
+    game = create(:game, camp: @camp, team: @team)
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    assert_difference("Game.count", -1) { delete camp_game_path(@camp, game) }
+  end
 end

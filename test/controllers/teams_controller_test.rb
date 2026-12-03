@@ -308,4 +308,32 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name='team[name]'][value=?]", "A"
     end
   end
+
+  test "analysts can create a team" do
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    assert_difference("Team.count", 1) do
+      post camp_teams_path(@camp), params: { team: { name: "Analyst Team" } }
+    end
+
+    assert_redirected_to camp_path(@camp)
+  end
+
+  test "analysts can update a team" do
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    patch camp_team_path(@camp, @team), params: { team: { name: "Renamed" } }
+
+    assert_equal "Renamed", @team.reload.name
+  end
+
+  test "analysts can delete a team" do
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+    team = create(:team, camp: @camp)
+
+    assert_difference("Team.count", -1) { delete camp_team_path(@camp, team) }
+  end
 end

@@ -163,6 +163,7 @@ search:
 ## Consider these keys used:
 ignore_unused:
   - 'activerecord.*'
+  - 'admins.roles.*'
   - 'sidebar_component.*'
   - 'game_events.kinds.*'
   - 'game_events.abbreviations.*'

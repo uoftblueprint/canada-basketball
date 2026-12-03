@@ -2,6 +2,7 @@ class CampsController < ApplicationController
   include IndexTable
 
   before_action :require_manager, only: %i[new edit create update destroy]
+  before_action :require_admin, only: :index
   scope_to_camp :id, only: :show
 
   def index

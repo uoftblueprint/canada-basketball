@@ -89,7 +89,7 @@ class CampsControllerTest < ActionDispatch::IntegrationTest
     get new_camp_path
 
     assert_redirected_to login_path
-    assert_equal I18n.t("authentication.require_admin"), flash[:error]
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
   end
 
   test "new redirects logged out users" do
@@ -156,7 +156,7 @@ class CampsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to login_path
-    assert_equal I18n.t("authentication.require_admin"), flash[:error]
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
   end
 
   test "create redirects logged out users" do
@@ -351,5 +351,106 @@ class CampsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to login_path
     assert_equal I18n.t("authentication.require_camp_access"), flash[:error]
+  end
+
+  test "analysts can view the camps index without the add camp button" do
+    create_logged_in_admin(role: :analyst)
+
+    get camps_path
+
+    assert_response :success
+    assert_select "a[href='#{new_camp_path}']", count: 0
+  end
+
+  test "analysts can view a camp without the edit or delete camp buttons" do
+    camp = create(:camp)
+    create_logged_in_admin(role: :analyst)
+
+    get camp_path(camp)
+
+    assert_response :success
+    assert_select "a[href='#{new_camp_team_path(camp)}']"
+    assert_select "a[href='#{new_camp_game_path(camp)}']"
+    assert_select "a[href='#{edit_camp_path(camp)}']", count: 0
+    assert_select "form[action='#{camp_path(camp)}'] input[name='_method'][value='delete']", count: 0
+  end
+
+  test "managers see the edit and delete camp buttons" do
+    camp = create(:camp)
+    create_logged_in_admin
+
+    get camp_path(camp)
+
+    assert_select "a[href='#{edit_camp_path(camp)}']"
+    assert_select "form[action='#{camp_path(camp)}'] input[name='_method'][value='delete']"
+  end
+
+  test "analysts cannot access the new camp page" do
+    create_logged_in_admin(role: :analyst)
+
+    get new_camp_path
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot access the edit camp page" do
+    camp = create(:camp)
+    create_logged_in_admin(role: :analyst)
+
+    get edit_camp_path(camp)
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot create a camp" do
+    create_logged_in_admin(role: :analyst)
+
+    assert_no_difference("Camp.count") do
+      post camps_path, params: {
+        camp: { name: "Unauthorized Camp", password: "password", password_confirmation: "password" }
+      }
+    end
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot update a camp" do
+    camp = create(:camp, name: "Old Name")
+    create_logged_in_admin(role: :analyst)
+
+    patch camp_path(camp), params: { camp: { name: "New Name" } }
+
+    assert_redirected_to login_path
+    assert_equal "Old Name", camp.reload.name
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot delete a camp" do
+    camp = create(:camp)
+    create_logged_in_admin(role: :analyst)
+
+    assert_no_difference("Camp.count") { delete camp_path(camp) }
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analyst sidebar does not link to the admins page" do
+    create_logged_in_admin(role: :analyst)
+
+    get camps_path
+
+    assert_select "aside nav a[href='#{admins_path}']", count: 0
+  end
+
+  test "manager sidebar links to the admins page" do
+    create_logged_in_admin
+
+    get camps_path
+
+    assert_select "aside nav a[href='#{admins_path}']"
   end
 end
