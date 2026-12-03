@@ -398,7 +398,8 @@ class AdminsControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_difference("Admin.count") do
       post admins_path, params: {
-        admin: { name: "Unauthorized Admin", email: "test@test.com", password: "password", password_confirmation: "password" }
+        admin: { name: "Unauthorized Admin", email: "test@test.com", password: "password",
+                 password_confirmation: "password" }
       }
     end
 
