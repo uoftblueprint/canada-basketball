@@ -9,6 +9,13 @@
       <%= f.text_field :name, autocomplete: "name", aria: { invalid: admin.errors[:name].any? } %>
     </fieldset>
     <fieldset class="fieldset">
+    <%= f.label :role %>
+    <%= f.select :role,
+                  Admin.roles.keys.map { |role| [t("activerecord.attributes.admin.roles.#{role}", default: role.humanize), role] },
+                  {},
+                  aria: { invalid: admin.errors[:role].any? } %>
+    </fieldset>
+    <fieldset class="fieldset">
       <%= f.label :password %>
       <%= f.password_field :password,
                            autocomplete: "new-password",

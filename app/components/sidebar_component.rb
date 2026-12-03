@@ -6,9 +6,10 @@ class SidebarComponent < ViewComponent::Base
     end
   end
 
-  def initialize(logged_in_state:)
+  def initialize(logged_in_state:, is_analyst: false)
     super()
     @logged_in_state = logged_in_state
+    @is_analyst = is_analyst
     @sections = []
   end
 
@@ -25,13 +26,14 @@ class SidebarComponent < ViewComponent::Base
   attr_reader :logged_in_state, :sections
 
   def build_admin_section
+    items = [
+      nav_item(:admin, :camps, "trophy", helpers.camps_path),
+      nav_item(:admin, :players, "user", helpers.players_path)
+    ]
+    items << nav_item(:admin, :admins, "star", helpers.admins_path) unless @is_analyst
     sections << SidebarSection.new(
       title: nil,
-      items: [
-        nav_item(:admin, :camps, "trophy", helpers.camps_path),
-        nav_item(:admin, :players, "user", helpers.players_path),
-        nav_item(:admin, :admins, "star", helpers.admins_path)
-      ]
+      items: items
     )
   end
 

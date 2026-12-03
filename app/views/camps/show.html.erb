@@ -32,23 +32,25 @@
             ) do %>
           <%= t(".add_game") %>
         <% end %>
-        <%= render ActionButtonComponent.new(
-              to: edit_camp_path(@camp),
-              icon: "pencil",
-              size: :large,
-              turbo_stream: true
-            ) do %>
-          <%= t(".edit_camp") %>
-        <% end %>
-        <%= render ActionButtonComponent.new(
-              to: camp_path(@camp),
-              icon: "trash",
-              color: :primary,
-              method: :delete,
-              confirm: t("camps.show.delete_confirmation", name: @camp.name),
-              size: :large
-            ) do %>
-          <%= t(".delete_camp") %>
+        <% if logged_in_as_manager? %>
+          <%= render ActionButtonComponent.new(
+                to: edit_camp_path(@camp),
+                icon: "pencil",
+                size: :large,
+                turbo_stream: true
+              ) do %>
+            <%= t(".edit_camp") %>
+          <% end %>
+          <%= render ActionButtonComponent.new(
+                to: camp_path(@camp),
+                icon: "trash",
+                color: :primary,
+                method: :delete,
+                confirm: t("camps.show.delete_confirmation", name: @camp.name),
+                size: :large
+              ) do %>
+            <%= t(".delete_camp") %>
+          <% end %>
         <% end %>
       </div>
     </div>

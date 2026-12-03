@@ -9,15 +9,16 @@
 
     <div class="mb-6 flex items-center justify-between">
       <h1 id="camps-heading" class="text-4xl font-bold"><%= t("camps.index.title") %></h1>
-
-      <%= render ActionButtonComponent.new(
-            to: new_camp_path,
-            icon: "plus",
-            color: :primary,
-            size: :large,
-            turbo_stream: true
-          ) do %>
-        <%= t("camps.index.add_camp") %>
+      <% if logged_in_as_manager? %>
+        <%= render ActionButtonComponent.new(
+              to: new_camp_path,
+              icon: "plus",
+              color: :primary,
+              size: :large,
+              turbo_stream: true
+            ) do %>
+          <%= t("camps.index.add_camp") %>
+        <% end %>
       <% end %>
     </div>
 
