@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   skip_before_action :require_login
+  before_action :redirect_if_logged_in, only: %i[login login_admin]
 
   def login
     @camps = Camp.all
@@ -36,5 +37,16 @@ class SessionsController < ApplicationController
   def destroy
     reset_session
     redirect_to login_path, flash: { success: t(".success") }, status: :see_other
+  end
+
+  private
+
+  def redirect_if_logged_in
+    case logged_in_state
+    when :admin
+      redirect_to camps_path
+    when :camp
+      redirect_to camp_path(logged_in_camp)
+    end
   end
 end
