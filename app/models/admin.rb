@@ -5,8 +5,12 @@ class Admin < ApplicationRecord
 
   searchable_by :name, :email
   sortable_by :name, :email
-  csv_exportable :id, :name, :email, :created_at, :updated_at
+  csv_exportable :id, :name, :email, :role, :created_at, :updated_at
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  def self.role_name(role) = role && I18n.t("admins.roles.#{role}")
+
+  def role_name = self.class.role_name(role)
 end

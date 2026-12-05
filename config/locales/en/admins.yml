@@ -31,5 +31,8 @@ en:
     new:
       page_title: Create Admin
       title: Create Admin
+    roles:
+      analyst: Analyst
+      manager: Manager
     update:
       success: Admin updated successfully

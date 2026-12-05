@@ -7,14 +7,16 @@
   </nav>
   <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <h1 class="text-4xl font-bold"><%= t(".title") %></h1>
-    <%= render ActionButtonComponent.new(
-          to: new_player_path,
-          icon: "plus",
-          color: :primary,
-          size: :large,
-          turbo_stream: true
-        ) do %>
-      <%= t(".create_player") %>
+    <% if logged_in_as_manager? %>
+      <%= render ActionButtonComponent.new(
+            to: new_player_path,
+            icon: "plus",
+            color: :primary,
+            size: :large,
+            turbo_stream: true
+          ) do %>
+        <%= t(".create_player") %>
+      <% end %>
     <% end %>
   </header>
   <%= render Shared::IndexTableComponent.new(
@@ -46,24 +48,26 @@
             ) do %>
           <%= t("shared.index_table_component.view") %>
         <% end %>
-        <%= render ActionButtonComponent.new(
-              to: edit_player_path(player),
-              icon: "pencil",
-              color: :neutral,
-              size: :large,
-              turbo_stream: true
-            ) do %>
-          <%= t("shared.index_table_component.edit") %>
-        <% end %>
-        <%= render ActionButtonComponent.new(
-              to: player_path(player),
-              icon: "trash",
-              color: :primary,
-              method: :delete,
-              size: :large,
-              confirm: t("players.index.delete_confirmation", name: player.name)
-            ) do %>
-          <%= t("shared.index_table_component.delete") %>
+        <% if logged_in_as_manager? %>
+          <%= render ActionButtonComponent.new(
+                to: edit_player_path(player),
+                icon: "pencil",
+                color: :neutral,
+                size: :large,
+                turbo_stream: true
+              ) do %>
+            <%= t("shared.index_table_component.edit") %>
+          <% end %>
+          <%= render ActionButtonComponent.new(
+                to: player_path(player),
+                icon: "trash",
+                color: :primary,
+                method: :delete,
+                size: :large,
+                confirm: t("players.index.delete_confirmation", name: player.name)
+              ) do %>
+            <%= t("shared.index_table_component.delete") %>
+          <% end %>
         <% end %>
       </div>
     <% end %>

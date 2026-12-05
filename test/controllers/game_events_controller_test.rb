@@ -271,4 +271,27 @@ class GameEventsControllerTest < ActionDispatch::IntegrationTest
       )
     end
   end
+
+  test "analysts can create a game event" do
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    assert_difference("GameEvent.count", 1) do
+      post camp_game_game_events_path(@camp, @game), params: {
+        game_event: { kind: "steal", period: "q1", subject: "team" }
+      }
+    end
+
+    assert_redirected_to box_score_camp_game_path(@camp, @game)
+  end
+
+  test "analysts can delete a game event" do
+    event = create(:game_event, game: @game, player: @player)
+    log_out_user
+    create_logged_in_admin(role: :analyst)
+
+    assert_difference("GameEvent.count", -1) do
+      delete camp_game_game_event_path(@camp, @game, event)
+    end
+  end
 end

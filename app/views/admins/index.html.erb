@@ -19,6 +19,9 @@
       ) do |table| %>
     <% table.column :name %>
     <% table.column :email %>
+    <% table.column :role do |admin| %>
+      <%= admin.role_name %>
+    <% end %>
     <% table.column :actions, header: t("shared.index_table_component.actions"), col_size: "auto", fill: true do |admin| %>
       <div class="flex h-full" role="group" aria-label="<%= t("shared.index_table_component.actions") %>">
         <%= render ActionButtonComponent.new(

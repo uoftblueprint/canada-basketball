@@ -1,7 +1,7 @@
 class AdminsController < ApplicationController
   include IndexTable
 
-  before_action :require_admin
+  before_action :require_manager
 
   def index
     @table_state = build_table_state(
@@ -70,6 +70,6 @@ class AdminsController < ApplicationController
   private
 
   def admin_params
-    params.expect(admin: %i[email name password password_confirmation])
+    params.expect(admin: %i[email name role password password_confirmation])
   end
 end

@@ -25,7 +25,7 @@ class AdminsControllerTest < ActionDispatch::IntegrationTest
     get admins_path
 
     assert_redirected_to login_path
-    assert_equal I18n.t("authentication.require_admin"), flash[:error]
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
   end
 
   test "index redirects logged out users" do
@@ -197,7 +197,7 @@ class AdminsControllerTest < ActionDispatch::IntegrationTest
   end
 
   [
-    { who: "A camp", logged_in_as_camp: true, message: I18n.t("authentication.require_admin") },
+    { who: "A camp", logged_in_as_camp: true, message: I18n.t("authentication.require_manager") },
     { who: "A logged out user", logged_in_as_camp: false, message: I18n.t("authentication.require_login") }
   ].each do |user|
     test "#{user[:who]} cannot access the new admin page" do
@@ -363,5 +363,68 @@ class AdminsControllerTest < ActionDispatch::IntegrationTest
 
     get new_admin_path
     assert_select "#admin_password_hint", count: 0
+  end
+
+  test "analysts cannot view the admins index" do
+    create_logged_in_admin(role: :analyst)
+
+    get admins_path
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot access the new admin page" do
+    create_logged_in_admin(role: :analyst)
+
+    get new_admin_path
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot access the edit admin page" do
+    create_logged_in_admin(role: :analyst)
+    admin = create(:admin)
+
+    get edit_admin_path(admin)
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot create an admin" do
+    create_logged_in_admin(role: :analyst)
+
+    assert_no_difference("Admin.count") do
+      post admins_path, params: {
+        admin: { name: "Unauthorized Admin", email: "test@test.com", password: "password",
+                 password_confirmation: "password" }
+      }
+    end
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot update an admin" do
+    create_logged_in_admin(role: :analyst)
+    admin = create(:admin, name: "Old Name")
+
+    patch admin_path(admin), params: { admin: { name: "New Name" } }
+
+    assert_redirected_to login_path
+    assert_equal "Old Name", admin.reload.name
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
+  end
+
+  test "analysts cannot delete an admin" do
+    create_logged_in_admin(role: :analyst)
+    admin = create(:admin)
+
+    assert_no_difference("Admin.count") { delete admin_path(admin) }
+
+    assert_redirected_to login_path
+    assert_equal I18n.t("authentication.require_manager"), flash[:error]
   end
 end

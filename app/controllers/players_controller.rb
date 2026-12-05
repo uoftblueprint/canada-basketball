@@ -2,7 +2,8 @@ class PlayersController < ApplicationController
   include SearchSelect
   include IndexTable
 
-  before_action :require_admin, only: %i[search new edit create update destroy]
+  before_action :require_manager, only: %i[new edit create update destroy]
+  before_action :require_admin, only: %i[search]
 
   def index
     @table_state = build_table_state(

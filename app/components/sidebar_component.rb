@@ -25,13 +25,15 @@ class SidebarComponent < ViewComponent::Base
   attr_reader :logged_in_state, :sections
 
   def build_admin_section
+    items = [
+      nav_item(:admin, :camps, "trophy", helpers.camps_path),
+      nav_item(:admin, :players, "user", helpers.players_path)
+    ]
+
+    items << nav_item(:admin, :admins, "star", helpers.admins_path) unless helpers.logged_in_as_analyst?
     sections << SidebarSection.new(
       title: nil,
-      items: [
-        nav_item(:admin, :camps, "trophy", helpers.camps_path),
-        nav_item(:admin, :players, "user", helpers.players_path),
-        nav_item(:admin, :admins, "star", helpers.admins_path)
-      ]
+      items: items
     )
   end
 
