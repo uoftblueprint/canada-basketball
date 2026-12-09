@@ -25,7 +25,7 @@ class Player < ApplicationRecord
     greater_than_or_equal_to: MIN_HEIGHT
   }, allow_nil: true
 
-  def self.province_name(code) = code && I18n.t("players.provinces.#{code}")
+  def self.province_name(code) = code && human_attribute_name("province/#{code}")
 
   def province_name = self.class.province_name(province)
 end

@@ -90,7 +90,7 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     get players_path(format: :csv)
 
     rows = CSV.parse(response.body, headers: true)
-    assert_equal %w[id name created_at updated_at birth_year height_cm province hometown], rows.headers
+    assert_equal %w[id name birth_year height_cm province hometown created_at updated_at], rows.headers
     assert_equal %w[test_player_1 2006 198 BC Victoria],
                  rows.first.fields("name", "birth_year", "height_cm", "province", "hometown")
   end
