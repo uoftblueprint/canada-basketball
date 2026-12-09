@@ -61,7 +61,7 @@ group :development, :test do
   gem "factory_bot_rails"
 
   # Ruby linting
-  gem "rubocop", "~> 1.92"
+  gem "rubocop", "~> 1.93"
   gem "rubocop-capybara", "~> 3.1"
   gem "rubocop-factory_bot", "~> 2.28"
   gem "rubocop-performance", "~> 1.27"
