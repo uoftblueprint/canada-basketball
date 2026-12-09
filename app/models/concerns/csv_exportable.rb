@@ -11,7 +11,7 @@ module CsvExportable
     end
 
     def exportable_columns
-      column_names & csv_exportable_included_columns
+      csv_exportable_included_columns & column_names
     end
 
     def to_csv(records = all)

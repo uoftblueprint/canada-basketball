@@ -8,6 +8,19 @@ en:
         hometown: Hometown
         name: Name
         province: Province
+        province/AB: Alberta
+        province/BC: British Columbia
+        province/MB: Manitoba
+        province/NB: New Brunswick
+        province/NL: Newfoundland and Labrador
+        province/NS: Nova Scotia
+        province/NT: Northwest Territories
+        province/NU: Nunavut
+        province/ON: Ontario
+        province/PE: Prince Edward Island
+        province/QC: Quebec
+        province/SK: Saskatchewan
+        province/YT: Yukon
         team: Team
     models:
       player:
@@ -29,20 +42,6 @@ en:
     new:
       page_title: New Player
       title: New Player
-    provinces:
-      AB: Alberta
-      BC: British Columbia
-      MB: Manitoba
-      NB: New Brunswick
-      NL: Newfoundland and Labrador
-      NS: Nova Scotia
-      NT: Northwest Territories
-      NU: Nunavut
-      'ON': Ontario
-      PE: Prince Edward Island
-      QC: Quebec
-      SK: Saskatchewan
-      YT: Yukon
     show:
       name: Name
       no_team: No team
